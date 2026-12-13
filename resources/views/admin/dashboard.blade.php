@@ -206,7 +206,7 @@
                 </button>
                 <div>
                     <h2 class="fw-extrabold text-dark mb-1" style="font-weight: 800;">Dashboard & Statistik</h2>
-                    <p class="text-muted fw-medium mb-0">Ringkasan performa dan data evaluasi dosen.</p>
+                    <p class="text-muted fw-medium mb-0">Ringkasan EDOM serta 14 instrumen Kuesioner AMI &amp; Akreditasi.</p>
                 </div>
             </div>
             
@@ -233,44 +233,85 @@
         @endif
 
         <!-- Stats Row -->
-        <div class="row g-4 mb-5">
-            <div class="col-md-4">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
                 <div class="premium-card stat-card-1 h-100 p-4 border-0 position-relative overflow-hidden">
                     <i class="bi bi-file-earmark-text-fill stat-bg-icon"></i>
-                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-4">
+                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
                         <div class="stat-icon text-white"><i class="bi bi-check2-all"></i></div>
-                        <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-bold shadow-sm">Live Data</span>
+                        <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold shadow-sm">EDOM</span>
                     </div>
                     <div class="position-relative z-1">
-                        <h2 class="display-4 fw-bolder mb-0 text-white">{{ $stats['total_responden'] }}</h2>
-                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.85rem; letter-spacing: 1px;">Total Pengisian Kuisioner</p>
+                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_responden'] }}</h2>
+                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Responden EDOM</p>
                     </div>
                 </div>
             </div>
             
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="premium-card stat-card-2 h-100 p-4 border-0 position-relative overflow-hidden">
                     <i class="bi bi-calendar-event-fill stat-bg-icon"></i>
-                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-4">
+                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
                         <div class="stat-icon text-white"><i class="bi bi-journal-bookmark-fill"></i></div>
                     </div>
                     <div class="position-relative z-1">
-                        <h2 class="display-4 fw-bolder mb-0 text-white">{{ $stats['total_jadwal'] }}</h2>
-                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.85rem; letter-spacing: 1px;">Total Mata Kuliah</p>
+                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_jadwal'] }}</h2>
+                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Total Mata Kuliah</p>
                     </div>
                 </div>
             </div>
             
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="premium-card stat-card-3 h-100 p-4 border-0 position-relative overflow-hidden">
                     <i class="bi bi-person-video3 stat-bg-icon"></i>
-                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-4">
+                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
                         <div class="stat-icon text-white"><i class="bi bi-people-fill"></i></div>
                     </div>
                     <div class="position-relative z-1">
-                        <h2 class="display-4 fw-bolder mb-0 text-white">{{ $stats['total_dosen'] }}</h2>
-                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.85rem; letter-spacing: 1px;">Total Dosen Aktif</p>
+                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_dosen'] }}</h2>
+                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Total Dosen Aktif</p>
                     </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="premium-card h-100 p-4 border-0 position-relative overflow-hidden" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white;">
+                    <i class="bi bi-clipboard2-check-fill stat-bg-icon"></i>
+                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
+                        <div class="stat-icon text-white"><i class="bi bi-clipboard2-data-fill"></i></div>
+                        <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold shadow-sm">{{ $stats['total_instrumen'] }} Instrumen</span>
+                    </div>
+                    <div class="position-relative z-1">
+                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_ami_responden'] }}</h2>
+                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Responden AMI &amp; Akreditasi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links Portal Kuesioner -->
+        <div class="premium-card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h5 class="fw-bold text-dark mb-1"><i class="bi bi-link-45deg me-1 text-primary"></i> Akses Cepat Portal Kuesioner (Dipisah Per Frekuensi)</h5>
+                    <p class="text-muted small mb-0">Bagikan link sesuai jadwal pengisian agar responden tidak bingung.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('survey.semester') }}" target="_blank" class="btn btn-sm btn-outline-success fw-semibold">
+                        <i class="bi bi-calendar2-week me-1"></i> Per Semester
+                    </a>
+                    <a href="{{ route('survey.tahun') }}" target="_blank" class="btn btn-sm btn-outline-primary fw-semibold">
+                        <i class="bi bi-calendar3 me-1"></i> Per Tahun
+                    </a>
+                    <a href="{{ route('survey.kegiatan') }}" target="_blank" class="btn btn-sm btn-outline-warning text-dark fw-semibold">
+                        <i class="bi bi-flag me-1"></i> Per Kegiatan
+                    </a>
+                    <a href="{{ route('admin.questions.index') }}" class="btn btn-sm btn-primary fw-semibold">
+                        <i class="bi bi-ui-checks me-1"></i> Kelola 14 Materi
+                    </a>
+                    <a href="{{ route('admin.surveys.report') }}" class="btn btn-sm btn-dark fw-semibold">
+                        <i class="bi bi-file-earmark-bar-graph me-1"></i> Laporan AMI
+                    </a>
                 </div>
             </div>
         </div>
@@ -292,6 +333,68 @@
                         <canvas id="dosenChart"></canvas>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Ringkasan 14 Kuesioner AMI & Akreditasi -->
+        <div class="premium-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0">Ringkasan 14 Instrumen Kuesioner (EDOM, AMI &amp; Akreditasi)</h5>
+                <a href="{{ route('survey.index') }}" target="_blank" class="btn btn-sm btn-outline-primary">Buka Portal Publik &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="50">No</th>
+                            <th>Nama Kuesioner</th>
+                            <th width="130">Frekuensi</th>
+                            <th width="180">Responden</th>
+                            <th class="text-center" width="100">Soal</th>
+                            <th class="text-center" width="110">Masuk</th>
+                            <th class="text-end" width="190">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold">#1</td>
+                            <td class="fw-semibold">Evaluasi Dosen oleh Mahasiswa (EDOM)</td>
+                            <td><span class="badge bg-success">Per Semester</span></td>
+                            <td class="small text-muted">Mahasiswa</td>
+                            <td class="text-center">{{ \App\Models\Question::count() }}</td>
+                            <td class="text-center fw-bold">{{ $stats['total_responden'] }}</td>
+                            <td class="text-end">
+                                <a href="{{ route('form.index') }}" target="_blank" class="btn btn-sm btn-outline-primary">Form</a>
+                                <a href="{{ route('admin.questions.index', ['survey_id' => 'edom']) }}" class="btn btn-sm btn-outline-secondary">Materi</a>
+                                <a href="{{ route('admin.laporan') }}" class="btn btn-sm btn-outline-success">Laporan</a>
+                            </td>
+                        </tr>
+                        @foreach($amiSurveys as $s)
+                        <tr>
+                            <td class="fw-bold">#{{ $s->order_num }}</td>
+                            <td class="fw-semibold">{{ $s->title }}</td>
+                            <td>
+                                @php
+                                    $fBadge = match($s->frequency) {
+                                        'Per Semester' => 'bg-success',
+                                        'Per Kegiatan' => 'bg-warning text-dark',
+                                        default => 'bg-primary',
+                                    };
+                                @endphp
+                                <span class="badge {{ $fBadge }}">{{ $s->frequency }}</span>
+                            </td>
+                            <td class="small text-muted">{{ $s->target_respondent }}</td>
+                            <td class="text-center">{{ $s->questions_count }}</td>
+                            <td class="text-center fw-bold">{{ $s->responses_count }}</td>
+                            <td class="text-end">
+                                <a href="{{ route('survey.show', $s->slug) }}" target="_blank" class="btn btn-sm btn-outline-primary">Form</a>
+                                <a href="{{ route('admin.questions.index', ['survey_id' => $s->id]) }}" class="btn btn-sm btn-outline-secondary">Materi</a>
+                                <a href="{{ route('admin.surveys.report', ['survey_id' => $s->id]) }}" class="btn btn-sm btn-outline-success">Laporan</a>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
 

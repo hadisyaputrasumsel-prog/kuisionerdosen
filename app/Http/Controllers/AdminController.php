@@ -33,7 +33,13 @@ class AdminController extends Controller
             'total_jadwal' => (clone $query)->count(),
             'total_dosen' => (clone $query)->distinct('dosen_id')->count('dosen_id'),
             'total_responden' => \App\Models\Evaluation::whereIn('jadwal_id', (clone $query)->pluck('id'))->count(),
+            'total_ami_responden' => \App\Models\SurveyResponse::count(),
+            'total_instrumen' => 1 + \App\Models\Survey::where('is_active', true)->count(),
         ];
+
+        $amiSurveys = \App\Models\Survey::orderBy('order_num')
+            ->withCount(['questions', 'responses'])
+            ->get();
 
         // Jadwal per Prodi (filtered by period, deduplicated by name)
         $jadwalPerProdi = $this->getUniqueProdis()->map(function($prodi) use ($request) {
@@ -63,7 +69,7 @@ class AdminController extends Controller
         ->take(5)
         ->values();
 
-        return view('admin.dashboard', compact('stats', 'jadwalPerProdi', 'topDosen', 'periodes'));
+        return view('admin.dashboard', compact('stats', 'jadwalPerProdi', 'topDosen', 'periodes', 'amiSurveys'));
     }
 
     public function sinkron()

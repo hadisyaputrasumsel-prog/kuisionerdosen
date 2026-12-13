@@ -234,21 +234,7 @@
 
         <!-- Stats Row -->
         <div class="row g-4 mb-4">
-            <div class="col-md-3">
-                <div class="premium-card stat-card-1 h-100 p-4 border-0 position-relative overflow-hidden">
-                    <i class="bi bi-file-earmark-text-fill stat-bg-icon"></i>
-                    <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
-                        <div class="stat-icon text-white"><i class="bi bi-check2-all"></i></div>
-                        <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold shadow-sm">EDOM</span>
-                    </div>
-                    <div class="position-relative z-1">
-                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_responden'] }}</h2>
-                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Responden EDOM</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="premium-card stat-card-2 h-100 p-4 border-0 position-relative overflow-hidden">
                     <i class="bi bi-calendar-event-fill stat-bg-icon"></i>
                     <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
@@ -261,7 +247,7 @@
                 </div>
             </div>
             
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="premium-card stat-card-3 h-100 p-4 border-0 position-relative overflow-hidden">
                     <i class="bi bi-person-video3 stat-bg-icon"></i>
                     <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
@@ -274,7 +260,7 @@
                 </div>
             </div>
 
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="premium-card h-100 p-4 border-0 position-relative overflow-hidden" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white;">
                     <i class="bi bi-clipboard2-check-fill stat-bg-icon"></i>
                     <div class="d-flex justify-content-between align-items-center position-relative z-1 mb-3">
@@ -282,8 +268,8 @@
                         <span class="badge bg-white text-primary rounded-pill px-3 py-1 fw-bold shadow-sm">{{ $stats['total_instrumen'] }} Instrumen</span>
                     </div>
                     <div class="position-relative z-1">
-                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_ami_responden'] }}</h2>
-                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Responden AMI &amp; Akreditasi</p>
+                        <h2 class="display-5 fw-bolder mb-0 text-white">{{ $stats['total_responden'] + $stats['total_ami_responden'] }}</h2>
+                        <p class="mb-0 text-white-50 fw-semibold text-uppercase tracking-wider mt-1" style="font-size: 0.8rem; letter-spacing: 1px;">Total Responden (EDOM &amp; AMI)</p>
                     </div>
                 </div>
             </div>

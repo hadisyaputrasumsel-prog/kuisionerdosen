@@ -68,16 +68,37 @@ class SurveyController extends Controller
 
         $questions = $survey->activeQuestions()->get();
         $groupedQuestions = $questions->groupBy('section');
-        $prodis = Prodi::orderBy('name')->get();
+
+        // Hanya instrumen unit/SDM yang menampilkan seluruh unit layanan; instrumen mahasiswa/prodi hanya menampilkan Program Studi
+        $unitWideInstruments = ['IS-USS-26-06', 'IS-USS-26-10', 'IS-USS-26-12', 'IS-USS-26-15'];
+        $prodis = in_array($survey->kode_instrumen, $unitWideInstruments, true)
+            ? Prodi::orderBy('unit_type')->orderBy('name')->get()
+            : Prodi::where('unit_type', 'prodi')->orderBy('name')->get();
 
         $activePeriodes = Periode::activeNamesFor($survey->frequency);
         $defaultPeriode = count($activePeriodes) > 0
             ? trim(str_ireplace('REGULER', '', $activePeriodes[0]))
-            : date('Y');
+            : date('Y') . '/' . (date('Y') + 1);
 
-        $periodes = Periode::orderByDesc('id')->pluck('name')->map(function ($name) {
-            return trim(str_ireplace('REGULER', '', $name));
-        })->unique()->values();
+        $periodes = Periode::where('frequency', $survey->frequency)
+            ->orderByDesc('id')
+            ->pluck('name')
+            ->map(fn ($name) => trim(str_ireplace('REGULER', '', $name)))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($periodes->isEmpty()) {
+            $periodes = Periode::orderByDesc('id')
+                ->pluck('name')
+                ->map(fn ($name) => trim(str_ireplace('REGULER', '', $name)))
+                ->filter()
+                ->unique()
+                ->values();
+        }
+        if (!$periodes->contains($defaultPeriode)) {
+            $periodes->prepend($defaultPeriode);
+        }
 
         $captchaQuestion = null;
         if (in_array($survey->kode_instrumen, ['IS-USS-26-03', 'IS-USS-26-05', 'IS-USS-26-14'], true)) {
@@ -127,6 +148,11 @@ class SurveyController extends Controller
         if ($survey->kode_instrumen === 'IS-USS-26-03') {
             $rules['skala_instansi'] = 'required|in:lokal,nasional,multinasional';
             $rules['kesediaan_rekrut'] = 'required|in:ya,tidak';
+        }
+
+        $needsNimDedup = $survey->kode_instrumen === 'IS-USS-26-07';
+        if ($needsNimDedup) {
+            $rules['nim_verifikasi'] = 'required|string|min:5|max:30|regex:/^[A-Za-z0-9.\-]+$/';
         }
 
         if ($survey->slug === 'peninjauan-kurikulum-needs-assessment') {
@@ -217,13 +243,29 @@ class SurveyController extends Controller
             }
         }
 
-        DB::transaction(function () use ($survey, $validated, $answers, $isTracer, $skalaMaks, $saranText) {
+        $nimHash = null;
+        if ($needsNimDedup) {
+            $nimNorm = strtoupper(trim((string) $validated['nim_verifikasi']));
+            $nimHash = hash_hmac('sha256', $survey->kode_instrumen . ':' . $nimNorm, (string) config('app.key'));
+            $exists = SurveyResponse::where('survey_id', $survey->id)
+                ->where('periode', $validated['periode'])
+                ->where('nim_hash', $nimHash)
+                ->exists();
+            if ($exists) {
+                return redirect()->back()->withInput()->withErrors([
+                    'nim_verifikasi' => 'NIM ini sudah pernah mengisi kuesioner ini pada periode tersebut.',
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($survey, $validated, $answers, $isTracer, $skalaMaks, $saranText, $nimHash) {
             $response = SurveyResponse::create([
                 'survey_id' => $survey->id,
                 'periode' => $validated['periode'],
                 'prodi_id' => $validated['prodi_id'] ?? null,
                 'respondent_name' => $isTracer ? $validated['nama'] : ($validated['respondent_name'] ?? null),
                 'respondent_role' => $isTracer ? $validated['status_kerja'] : ($validated['respondent_role'] ?? $survey->target_respondent),
+                'nim_hash' => $nimHash,
                 'skala_maks' => $skalaMaks,
                 'survey_version' => $survey->version ?? 1,
                 'answers' => $answers,

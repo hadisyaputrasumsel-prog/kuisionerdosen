@@ -193,7 +193,7 @@
                 </button>
                 <div>
                     <h2 class="fw-bold text-dark mb-0">Kelola Materi Kuisioner (16 Instrumen)</h2>
-                    <small class="text-muted">Atur butir pertanyaan EDOM, AMI, dan Akreditasi (Skala 1–5)</small>
+                    <small class="text-muted">Atur butir pertanyaan EDOM, AMI, dan Akreditasi (Skala 1–4 + TB)</small>
                 </div>
             </div>
             <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addQuestionModal">

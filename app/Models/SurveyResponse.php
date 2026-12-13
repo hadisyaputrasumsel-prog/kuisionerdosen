@@ -12,10 +12,15 @@ class SurveyResponse extends Model
         'prodi_id',
         'respondent_name',
         'respondent_role',
+        'nim_hash',
         'skala_maks',
         'survey_version',
         'answers',
         'saran',
+    ];
+
+    protected $hidden = [
+        'nim_hash',
     ];
 
     protected $casts = [

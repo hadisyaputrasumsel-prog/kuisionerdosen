@@ -66,7 +66,11 @@
 
         @if($errors->any())
             <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6 text-sm">
-                Mohon lengkapi seluruh kolom wajib dan pastikan semua pertanyaan telah dinilai.
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -78,34 +82,43 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
                         <label for="periode" class="block text-sm font-semibold text-gray-800 mb-2">Periode / Tahun <span class="text-pink-500">*</span></label>
-                        <input type="text" id="periode" name="periode" list="periode_list" value="{{ old('periode', $defaultPeriode) }}" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" required>
-                        <datalist id="periode_list">
+                        <select id="periode" name="periode" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" required>
                             @foreach($periodes as $p)
-                                <option value="{{ $p }}">
+                                <option value="{{ $p }}" {{ old('periode', $defaultPeriode) === $p ? 'selected' : '' }}>{{ $p }}</option>
                             @endforeach
-                        </datalist>
+                        </select>
                     </div>
 
                     @php
                         $roleOptions = match($survey->kode_instrumen) {
+                            'IS-USS-26-02' => ['Mahasiswa Aktif'],
+                            'IS-USS-26-03' => ['Atasan Langsung', 'HRD / Pimpinan Instansi'],
+                            'IS-USS-26-04' => ['Alumni / Lulusan'],
                             'IS-USS-26-05' => ['Mitra Kerja Sama (MoU/MoA/IA)', 'Masyarakat Penerima Manfaat PkM'],
+                            'IS-USS-26-06' => ['Dosen Tetap', 'Tenaga Kependidikan'],
+                            'IS-USS-26-07' => ['Mahasiswa'],
+                            'IS-USS-26-08' => ['Mahasiswa', 'Dosen'],
+                            'IS-USS-26-09' => ['Mahasiswa', 'Pengurus Ormawa / UKM'],
+                            'IS-USS-26-10' => ['Pimpinan UPPS / Prodi', 'Dosen', 'Tenaga Kependidikan'],
+                            'IS-USS-26-11' => ['Dosen Peneliti / Pelaksana PkM'],
                             'IS-USS-26-12' => ['Mahasiswa', 'Dosen', 'Tenaga Kependidikan', 'Mitra', 'Alumni'],
                             'IS-USS-26-13' => ['Mahasiswa', 'Dosen Pembimbing Lapangan (DPL)', 'Mitra / DUDI'],
-                            default => null,
+                            'IS-USS-26-14' => ['Pengguna Lulusan', 'Alumni', 'Asosiasi Profesi', 'Pakar / Akademisi'],
+                            'IS-USS-26-15' => ['Mahasiswa', 'Dosen', 'Tenaga Kependidikan'],
+                            'IS-USS-26-16' => ['Mahasiswa Baru'],
+                            default => [$survey->target_respondent ?: 'Responden'],
                         };
                     @endphp
                     <div>
-                        <label for="respondent_role" class="block text-sm font-semibold text-gray-800 mb-2">Peran / Status Responden</label>
-                        @if($roleOptions)
-                            <select id="respondent_role" name="respondent_role" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" required>
+                        <label for="respondent_role" class="block text-sm font-semibold text-gray-800 mb-2">Peran / Status Responden <span class="text-pink-500">*</span></label>
+                        <select id="respondent_role" name="respondent_role" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" required>
+                            @if(count($roleOptions) > 1)
                                 <option value="" disabled {{ old('respondent_role') ? '' : 'selected' }}>-- Pilih Jenis / Peran Responden --</option>
-                                @foreach($roleOptions as $ro)
-                                    <option value="{{ $ro }}" {{ old('respondent_role') === $ro ? 'selected' : '' }}>{{ $ro }}</option>
-                                @endforeach
-                            </select>
-                        @else
-                            <input type="text" id="respondent_role" name="respondent_role" value="{{ old('respondent_role', $survey->target_respondent) }}" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
-                        @endif
+                            @endif
+                            @foreach($roleOptions as $ro)
+                                <option value="{{ $ro }}" {{ old('respondent_role', count($roleOptions) === 1 ? $roleOptions[0] : '') === $ro ? 'selected' : '' }}>{{ $ro }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
 
@@ -150,6 +163,14 @@
                             <option value="tidak" {{ old('kesediaan_rekrut') === 'tidak' ? 'selected' : '' }}>Tidak</option>
                         </select>
                     </div>
+                </div>
+                @endif
+
+                @if($survey->kode_instrumen === 'IS-USS-26-07')
+                <div>
+                    <label for="nim_verifikasi" class="block text-sm font-semibold text-gray-800 mb-1">NIM Mahasiswa (Verifikasi Anti-Duplikasi) <span class="text-pink-500">*</span></label>
+                    <p class="text-xs text-gray-500 mb-2">NIM langsung di-hash satu arah untuk mencegah pengisian ganda per periode dan <strong>tidak ditampilkan di laporan</strong>.</p>
+                    <input type="text" id="nim_verifikasi" name="nim_verifikasi" value="{{ old('nim_verifikasi') }}" placeholder="Contoh: 231011001" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium" required>
                 </div>
                 @endif
 

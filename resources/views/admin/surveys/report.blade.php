@@ -29,7 +29,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 no-print">
             <div>
                 <h2 class="fw-bold text-dark mb-0">Laporan Hasil Kuesioner AMI &amp; Akreditasi</h2>
-                <small class="text-muted">Rekapitulasi skor (Skala 1–5), persentase kepuasan, dan saran untuk bukti AMI / RTM</small>
+                <small class="text-muted">Rekapitulasi skor (Skala 1–4 + TB), persentase puas, dan saran untuk bukti AMI / RTM</small>
             </div>
             <button onclick="window.print()" class="btn btn-dark">
                 <i class="bi bi-printer me-1"></i> Cetak Laporan
@@ -217,7 +217,7 @@
                     <thead class="table-light">
                         <tr>
                             <th>Aspek / Dimensi</th>
-                            <th class="text-center" width="130">Rata-rata (1–5)</th>
+                            <th class="text-center" width="130">Rata-rata (1–4)</th>
                             <th class="text-center" width="140">Kepuasan (%)</th>
                             <th class="text-center" width="160">Kategori</th>
                         </tr>

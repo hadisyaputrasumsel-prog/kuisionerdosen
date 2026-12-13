@@ -30,7 +30,7 @@
         </li>
         <li class="nav-item w-100">
             <a class="nav-link text-white {{ Route::is('admin.questions.*') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center py-3" href="{{ route('admin.questions.index') }}">
-                <i class="bi bi-ui-checks me-3 fs-5"></i> <span>Materi Kuisioner (14)</span>
+                <i class="bi bi-ui-checks me-3 fs-5"></i> <span>Materi Kuisioner (16)</span>
             </a>
         </li>
         <li class="nav-item w-100">

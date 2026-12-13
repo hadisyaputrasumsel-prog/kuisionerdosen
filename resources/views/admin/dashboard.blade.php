@@ -166,7 +166,7 @@
             </li>
             <li class="nav-item w-100">
                 <a class="nav-link text-white {{ Route::is('admin.surveys.index') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center" href="{{ route('admin.surveys.index') }}">
-                    <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (14)</span>
+                    <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (16)</span>
                 </a>
             </li>
             <li class="nav-item w-100">
@@ -336,10 +336,10 @@
             </div>
         </div>
 
-        <!-- Ringkasan 14 Kuesioner AMI & Akreditasi -->
+        <!-- Ringkasan 16 Kuesioner AMI & Akreditasi -->
         <div class="premium-card p-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-dark mb-0">Ringkasan 14 Instrumen Kuesioner (EDOM, AMI &amp; Akreditasi)</h5>
+                <h5 class="fw-bold text-dark mb-0">Ringkasan 16 Instrumen Kuesioner (EDOM, AMI &amp; Akreditasi)</h5>
                 <a href="{{ route('survey.index') }}" target="_blank" class="btn btn-sm btn-outline-primary">Buka Portal Publik &rarr;</a>
             </div>
             <div class="table-responsive">

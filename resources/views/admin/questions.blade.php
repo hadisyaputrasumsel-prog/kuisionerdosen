@@ -214,12 +214,12 @@
             </div>
         @endif
 
-        <!-- Pemilih 14 Materi Kuisioner -->
+        <!-- Pemilih 16 Materi Kuisioner -->
         <div class="card shadow-sm border-0 mb-4 rounded-3">
             <div class="card-body">
                 <form method="GET" action="{{ route('admin.questions.index') }}" class="row g-3 align-items-end">
                     <div class="col-md-8">
-                        <label class="form-label fw-bold mb-1">Pilih Jenis Kuesioner (14 Materi)</label>
+                        <label class="form-label fw-bold mb-1">Pilih Jenis Kuesioner (16 Materi)</label>
                         <select name="survey_id" class="form-select form-select-lg" onchange="this.form.submit()">
                             <option value="edom" {{ $selectedSurveyId === 'edom' ? 'selected' : '' }}>
                                 #1. Evaluasi Dosen oleh Mahasiswa (EDOM) — Per Semester ({{ $edomCount }} Pertanyaan)

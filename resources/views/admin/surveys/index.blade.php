@@ -25,7 +25,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
             <div>
                 <h2 class="fw-bold text-dark mb-0">Kuesioner AMI &amp; Akreditasi (16 Instrumen)</h2>
-                <small class="text-muted">Kelola pertanyaan kuesioner (Skala 1–5 sama seperti EDOM)</small>
+                <small class="text-muted">Kelola pertanyaan kuesioner (Skala 1–4 + TB sesuai standar SPMI 2026)</small>
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('survey.index') }}" target="_blank" class="btn btn-outline-primary">

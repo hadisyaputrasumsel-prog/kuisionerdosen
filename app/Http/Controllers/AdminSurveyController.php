@@ -18,14 +18,14 @@ class AdminSurveyController extends Controller
     public function index(Request $request)
     {
         $surveys = Survey::orderBy('order_num')
-            ->withCount(['questions', 'responses'])
+            ->withCount(['questions' => fn ($q) => $q->where('is_active', true), 'responses'])
             ->get();
 
         $selectedSurvey = null;
         if ($request->filled('survey_id')) {
-            $selectedSurvey = Survey::with('questions')->find($request->survey_id);
+            $selectedSurvey = Survey::with(['questions' => fn ($q) => $q->where('is_active', true)->orderBy('order_num')])->find($request->survey_id);
         } elseif ($surveys->isNotEmpty()) {
-            $selectedSurvey = Survey::with('questions')->find($surveys->first()->id);
+            $selectedSurvey = Survey::with(['questions' => fn ($q) => $q->where('is_active', true)->orderBy('order_num')])->find($surveys->first()->id);
         }
 
         return view('admin.surveys.index', compact('surveys', 'selectedSurvey'));

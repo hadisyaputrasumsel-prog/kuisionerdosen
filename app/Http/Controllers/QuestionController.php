@@ -14,8 +14,10 @@ class QuestionController extends Controller
      */
     public function index(Request $request)
     {
-        $surveys = Survey::orderBy('order_num')->withCount('questions')->get();
-        $edomCount = Question::count();
+        $surveys = Survey::orderBy('order_num')
+            ->withCount(['questions' => fn ($q) => $q->where('is_active', true)])
+            ->get();
+        $edomCount = Question::where('is_active', true)->count();
 
         $selectedSurveyId = $request->get('survey_id', 'edom');
         $selectedSurvey = null;
@@ -23,14 +25,14 @@ class QuestionController extends Controller
         if ($selectedSurveyId !== 'edom' && is_numeric($selectedSurveyId)) {
             $selectedSurvey = Survey::find($selectedSurveyId);
             if ($selectedSurvey) {
-                $questions = $selectedSurvey->questions()->orderBy('order_num')->get();
+                $questions = $selectedSurvey->activeQuestions()->get();
             } else {
                 $selectedSurveyId = 'edom';
-                $questions = Question::orderBy('order_num')->get();
+                $questions = Question::where('is_active', true)->orderBy('order_num')->get();
             }
         } else {
             $selectedSurveyId = 'edom';
-            $questions = Question::orderBy('order_num')->get();
+            $questions = Question::where('is_active', true)->orderBy('order_num')->get();
         }
 
         $groupedQuestions = $questions->groupBy('section');

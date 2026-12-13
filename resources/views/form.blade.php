@@ -49,6 +49,11 @@
         <div class="text-center mb-8 fade-in" style="animation-delay: 0.1s;">
             <img src="{{ asset('uss-logo.png') }}" alt="Logo Universitas Sumatera Selatan" class="h-24 md:h-28 mx-auto mb-4 object-contain drop-shadow-md" onerror="this.style.display='none'">
             <h2 class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-700 to-indigo-800 tracking-widest uppercase">Universitas Sumatera Selatan</h2>
+            <div class="mt-3">
+                <a href="{{ route('survey.index') }}" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition shadow-sm">
+                    Lihat Portal 14 Kuesioner AMI &amp; Akreditasi &rarr;
+                </a>
+            </div>
         </div>
 
         <!-- Header -->

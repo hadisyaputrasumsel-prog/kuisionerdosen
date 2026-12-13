@@ -13,7 +13,7 @@ class FormController extends Controller
 {
     public function index(Request $request)
     {
-        $activePeriodes = \App\Models\Periode::where('is_active', true)->pluck('name')->toArray();
+        $activePeriodes = \App\Models\Periode::activeNamesFor('Per Semester');
         $periodeLabel = count($activePeriodes) > 0 ? implode(', ', $activePeriodes) : 'Belum Ditentukan';
         $periodeLabel = trim(str_ireplace('REGULER', '', $periodeLabel));
 
@@ -26,7 +26,7 @@ class FormController extends Controller
 
     public function getJadwals($prodi_id)
     {
-        $activePeriodes = \App\Models\Periode::where('is_active', true)->pluck('name')->toArray();
+        $activePeriodes = \App\Models\Periode::activeNamesFor('Per Semester');
 
         $jadwals = Jadwal::with(['dosen', 'mataKuliah'])
             ->where('prodi_id', $prodi_id)

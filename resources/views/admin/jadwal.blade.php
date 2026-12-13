@@ -370,24 +370,53 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header card-header-custom text-white">
-                <h5 class="modal-title fw-bold">Seting Periode Aktif</h5>
+                <h5 class="modal-title fw-bold">Seting Periode Aktif (Per Frekuensi)</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-0">
                 <div class="alert alert-info m-3 mb-0 border-0 shadow-sm text-sm">
-                    <i class="bi bi-info-circle me-1"></i> Tentukan periode mana yang saat ini sedang aktif dan ditampilkan ke mahasiswa saat mengisi form kuisioner. Hanya jadwal pada periode aktif yang bisa dinilai.
+                    <i class="bi bi-info-circle me-1"></i> Anda dapat mengaktifkan 1 periode untuk masing-masing kategori: <strong>Per Semester</strong>, <strong>Per Tahun</strong>, dan <strong>Per Kegiatan</strong>.
                 </div>
-                <table class="table table-hover mb-0 mt-3 align-middle">
+                <form action="{{ route('admin.periode.store') }}" method="POST" class="p-3 border-bottom bg-light">
+                    @csrf
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="text" name="name" class="form-control form-control-sm" placeholder="Contoh: 2026/2027" required>
+                        </div>
+                        <div class="col-4">
+                            <select name="frequency" class="form-select form-select-sm" required>
+                                <option value="Per Semester">Per Semester</option>
+                                <option value="Per Tahun">Per Tahun</option>
+                                <option value="Per Kegiatan">Per Kegiatan</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Tambah</button>
+                        </div>
+                    </div>
+                </form>
+                <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light">
                         <tr>
                             <th class="px-4">Nama Periode</th>
-                            <th class="text-center">Status Mahasiswa</th>
+                            <th>Frekuensi</th>
+                            <th class="text-center">Aktif</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($periodes as $p)
                         <tr>
                             <td class="px-4 fw-semibold">{{ $p->name }}</td>
+                            <td>
+                                @php
+                                    $freqBadge = match($p->frequency ?? 'Per Semester') {
+                                        'Per Tahun' => 'bg-primary',
+                                        'Per Kegiatan' => 'bg-warning text-dark',
+                                        default => 'bg-success',
+                                    };
+                                @endphp
+                                <span class="badge {{ $freqBadge }}">{{ $p->frequency ?? 'Per Semester' }}</span>
+                            </td>
                             <td class="text-center">
                                 <form action="{{ route('admin.periode.toggle', $p->id) }}" method="POST">
                                     @csrf
@@ -399,7 +428,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="2" class="text-center text-muted py-4">Belum ada periode. Silakan Sinkron SIMAK terlebih dahulu.</td>
+                            <td colspan="3" class="text-center text-muted py-4">Belum ada periode. Tambahkan periode di atas atau Sinkron SIMAK.</td>
                         </tr>
                         @endforelse
                     </tbody>

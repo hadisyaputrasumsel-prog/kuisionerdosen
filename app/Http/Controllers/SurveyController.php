@@ -70,7 +70,7 @@ class SurveyController extends Controller
         $groupedQuestions = $questions->groupBy('section');
         $prodis = Prodi::orderBy('name')->get();
 
-        $activePeriodes = Periode::where('is_active', true)->pluck('name')->toArray();
+        $activePeriodes = Periode::activeNamesFor($survey->frequency);
         $defaultPeriode = count($activePeriodes) > 0
             ? trim(str_ireplace('REGULER', '', $activePeriodes[0]))
             : date('Y');

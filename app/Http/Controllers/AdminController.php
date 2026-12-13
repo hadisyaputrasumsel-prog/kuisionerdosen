@@ -131,24 +131,42 @@ class AdminController extends Controller
     public function togglePeriode(Request $request, $id)
     {
         $periode = \App\Models\Periode::findOrFail($id);
+        $freq = $periode->frequency ?: 'Per Semester';
         
         if (!$periode->is_active) {
-            // Jika diaktifkan, matikan semua periode lain (karena hanya boleh 1 yang aktif)
-            \App\Models\Periode::where('id', '!=', $id)->update(['is_active' => false]);
+            // Hanya matikan periode lain pada frekuensi yang sama (Per Semester / Per Tahun / Per Kegiatan)
+            \App\Models\Periode::where('id', '!=', $id)
+                ->where('frequency', $freq)
+                ->update(['is_active' => false]);
             $periode->is_active = true;
         } else {
-            // Jika dimatikan
             $periode->is_active = false;
         }
         
         $periode->save();
-        return redirect()->back()->with('success', 'Status periode berhasil diubah. Sekarang hanya 1 periode yang aktif.');
+        \App\Models\ActivityLog::record('periode.toggle', 'Periode', $periode->id, [
+            'name' => $periode->name,
+            'frequency' => $freq,
+            'is_active' => $periode->is_active,
+        ]);
+        return redirect()->back()->with('success', "Status periode ({$freq}) berhasil diperbarui.");
     }
     
     public function storePeriode(Request $request)
     {
-        $request->validate(['name' => 'required|string|unique:periodes,name']);
-        Periode::create(['name' => $request->name, 'is_active' => false]);
+        $validated = $request->validate([
+            'name' => 'required|string|max:100|unique:periodes,name',
+            'frequency' => 'required|in:Per Semester,Per Tahun,Per Kegiatan',
+        ]);
+        $periode = Periode::create([
+            'name' => $validated['name'],
+            'frequency' => $validated['frequency'],
+            'is_active' => false,
+        ]);
+        \App\Models\ActivityLog::record('periode.create', 'Periode', $periode->id, [
+            'name' => $periode->name,
+            'frequency' => $periode->frequency,
+        ]);
         return redirect()->back()->with('success', 'Periode berhasil ditambahkan.');
     }
 

@@ -10,12 +10,27 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'role', 'prodi_id', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function prodi()
+    {
+        return $this->belongsTo(Prodi::class);
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role ?? 'super_admin', $roles, true);
+    }
+
+    public function isOperatorUnit(): bool
+    {
+        return ($this->role ?? 'super_admin') === 'operator_unit';
+    }
 
     /**
      * Get the attributes that should be cast.

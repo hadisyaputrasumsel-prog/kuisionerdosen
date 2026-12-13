@@ -155,7 +155,7 @@
             </li>
             <li class="nav-item w-100">
                 <a class="nav-link text-white {{ Route::is('admin.surveys.index') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center py-3" href="{{ route('admin.surveys.index') }}">
-                    <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (14)</span>
+                    <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (16)</span>
                 </a>
             </li>
             <li class="nav-item w-100">

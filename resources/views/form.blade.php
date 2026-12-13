@@ -51,7 +51,7 @@
             <h2 class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-700 to-indigo-800 tracking-widest uppercase">Universitas Sumatera Selatan</h2>
             <div class="mt-3">
                 <a href="{{ route('survey.index') }}" class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-indigo-700 border border-indigo-200 hover:bg-indigo-50 transition shadow-sm">
-                    Lihat Portal 14 Kuesioner AMI &amp; Akreditasi &rarr;
+                    Lihat Portal 16 Kuesioner AMI &amp; Akreditasi &rarr;
                 </a>
             </div>
         </div>
@@ -61,27 +61,58 @@
             <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-teal-500 via-indigo-500 to-purple-500"></div>
             
             <div class="relative z-10">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 mb-3">IS-USS-26-01</span>
                 <h1 class="text-3xl md:text-4xl font-extrabold mb-4 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-teal-700 to-indigo-700">
                     Evaluasi Dosen dalam Mengajar <br class="hidden md:block"/>Tahun Akademik {{ $periodeLabel }}
                 </h1>
                 <div class="text-gray-600 leading-relaxed space-y-4">
                     <p class="text-lg">Kuisioner ini merupakan instrumen pengukuran kinerja dosen dalam melakukan Tri Dharma Pendidikan berupa pendidikan/ pengajaran.</p>
                     <div class="bg-indigo-50/50 rounded-xl p-5 border border-indigo-100/50">
-                        <p class="font-medium text-indigo-900 mb-3">Panduan Penilaian:</p>
+                        <p class="font-medium text-indigo-900 mb-3">Panduan Penilaian (Skala 1–4 + TB):</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-2 gap-x-4 text-sm font-medium">
-                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-600 text-white flex items-center justify-center">5</span><span>Sangat Baik (SB)</span></div>
-                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-500 text-white flex items-center justify-center">4</span><span>Baik (B)</span></div>
-                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-400 text-white flex items-center justify-center">3</span><span>Cukup (C)</span></div>
-                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-300 text-white flex items-center justify-center">2</span><span>Kurang Baik (KB)</span></div>
-                            <div class="flex items-center space-x-2 md:col-span-2"><span class="w-6 h-6 rounded bg-indigo-200 text-indigo-800 flex items-center justify-center">1</span><span>Sangat Kurang Baik (SKB)</span></div>
+                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-600 text-white flex items-center justify-center">4</span><span>Sangat Baik</span></div>
+                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-500 text-white flex items-center justify-center">3</span><span>Baik</span></div>
+                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-400 text-white flex items-center justify-center">2</span><span>Kurang</span></div>
+                            <div class="flex items-center space-x-2"><span class="w-6 h-6 rounded bg-indigo-300 text-indigo-900 flex items-center justify-center">1</span><span>Sangat Kurang</span></div>
+                            <div class="flex items-center space-x-2 md:col-span-2"><span class="px-2 h-6 rounded bg-gray-200 text-gray-700 flex items-center justify-center text-xs font-bold">TB</span><span>Tidak Berlaku / Tidak Tahu</span></div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-5 mb-6 text-sm shadow-sm">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('form.submit') }}" method="POST" id="kuisionerForm" class="space-y-8">
             @csrf
+
+            <!-- Verifikasi Anti-Duplikasi (Anonim di Laporan) -->
+            <div class="glass-card rounded-2xl p-8 transition-all duration-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-indigo-500/20">
+                <div class="flex items-start justify-between gap-4 mb-3">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Verifikasi Peserta Kelas <span class="text-pink-500">*</span></h3>
+                        <p class="text-xs text-gray-500 mt-1">NIM hanya digunakan sebagai hash satu arah untuk mencegah pengisian ganda per kelas dan <strong>tidak pernah ditampilkan di laporan</strong>.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nim" class="block text-sm font-medium text-gray-700 mb-1">NIM Mahasiswa</label>
+                        <input type="text" id="nim" name="nim" value="{{ old('nim') }}" placeholder="Contoh: 231011001" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                    </div>
+                    <div>
+                        <label for="edom_token" class="block text-sm font-medium text-gray-700 mb-1">Atau Token EDOM Sekali Pakai</label>
+                        <input type="text" id="edom_token" name="edom_token" value="{{ old('edom_token', $prefilledToken ?? '') }}" placeholder="Isi jika menggunakan token kelas" class="w-full bg-white/70 border border-gray-200 text-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                    </div>
+                </div>
+            </div>
 
             <!-- Section 1: Prodi -->
             <div class="glass-card rounded-2xl p-8 transition-all duration-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-indigo-500/20">
@@ -126,8 +157,8 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between sm:justify-center w-full max-w-2xl mx-auto px-2">
                                     <span class="text-sm font-semibold text-gray-400 uppercase tracking-widest hidden sm:block w-40 whitespace-nowrap text-right pr-6">Sangat Kurang</span>
                                     
-                                    <div class="flex justify-between sm:justify-center w-full sm:w-auto space-x-0 sm:space-x-6">
-                                        @for($i = 1; $i <= 5; $i++)
+                                    <div class="flex justify-between sm:justify-center w-full sm:w-auto space-x-0 sm:space-x-4">
+                                        @for($i = 1; $i <= 4; $i++)
                                             <label class="relative flex flex-col items-center cursor-pointer group">
                                                 <input type="radio" name="q_{{ $q->id }}" value="{{ $i }}" class="peer sr-only" required>
                                                 <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center border-2 border-gray-200 bg-white text-gray-500 text-lg font-bold transition-all duration-200 ease-in-out group-hover:border-indigo-300 group-hover:bg-indigo-50 peer-checked:bg-indigo-600 peer-checked:border-indigo-600 peer-checked:text-white peer-checked:shadow-lg peer-checked:shadow-indigo-500/40 peer-focus-visible:ring-4 peer-focus-visible:ring-indigo-200 scale-100 peer-checked:scale-110">
@@ -135,6 +166,12 @@
                                                 </div>
                                             </label>
                                         @endfor
+                                        <label class="relative flex flex-col items-center cursor-pointer group">
+                                            <input type="radio" name="q_{{ $q->id }}" value="TB" class="peer sr-only" required>
+                                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center border-2 border-gray-200 bg-gray-50 text-gray-500 text-sm font-bold transition-all duration-200 ease-in-out group-hover:border-gray-400 peer-checked:bg-gray-700 peer-checked:border-gray-700 peer-checked:text-white scale-100 peer-checked:scale-110">
+                                                TB
+                                            </div>
+                                        </label>
                                     </div>
                                     
                                     <span class="text-sm font-semibold text-gray-400 uppercase tracking-widest hidden sm:block w-40 whitespace-nowrap text-left pl-6">Sangat Baik</span>

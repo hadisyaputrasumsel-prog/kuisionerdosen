@@ -32,7 +32,7 @@
                         @if($activeFrequency)
                             Kuesioner {{ $activeFrequency }}
                         @else
-                            Portal 14 Kuesioner AMI &amp; Akreditasi
+                            Portal 16 Kuesioner AMI &amp; Akreditasi
                         @endif
                     </h1>
                     <p class="text-gray-600">
@@ -49,7 +49,7 @@
             <div class="flex flex-wrap gap-2 mt-6 pt-5 border-t border-indigo-100">
                 <a href="{{ route('survey.index') }}"
                    class="px-4 py-2 rounded-xl text-sm font-bold transition {{ $activeFrequency === null ? 'bg-indigo-600 text-white shadow' : 'bg-white text-gray-700 border border-gray-200 hover:bg-indigo-50' }}">
-                    Semua (14)
+                    Semua (16)
                 </a>
                 <a href="{{ route('survey.semester') }}"
                    class="px-4 py-2 rounded-xl text-sm font-bold transition {{ $activeFrequency === 'Per Semester' ? 'bg-teal-600 text-white shadow' : 'bg-white text-teal-800 border border-teal-200 hover:bg-teal-50' }}">
@@ -118,7 +118,7 @@
                                 <a href="{{ route('form.index') }}" class="glass-card rounded-2xl p-6 hover:shadow-xl hover:-translate-y-0.5 transition-all border-l-4 border-l-teal-500 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between gap-2 mb-3">
-                                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">Per Semester</span>
+                                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">IS-USS-26-01 • Per Semester</span>
                                             <span class="text-xs font-semibold text-gray-400">#1 • Mahasiswa</span>
                                         </div>
                                         <h3 class="text-lg font-bold text-gray-900 mb-2">Evaluasi Dosen oleh Mahasiswa (EDOM)</h3>
@@ -135,7 +135,7 @@
                                 <a href="{{ route('survey.show', $survey->slug) }}" class="glass-card rounded-2xl p-6 hover:shadow-xl hover:-translate-y-0.5 transition-all border-l-4 {{ $meta['border'] }} flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between gap-2 mb-3">
-                                            <span class="px-3 py-1 rounded-full text-xs font-bold {{ $meta['badge'] }}">{{ $survey->frequency }}</span>
+                                            <span class="px-3 py-1 rounded-full text-xs font-bold {{ $meta['badge'] }}">{{ $survey->kode_instrumen ? $survey->kode_instrumen . ' • ' : '' }}{{ $survey->frequency }}</span>
                                             <span class="text-xs font-semibold text-gray-400">#{{ $survey->order_num }} • {{ $survey->target_respondent }}</span>
                                         </div>
                                         <h3 class="text-lg font-bold text-gray-900 mb-2">{{ $survey->title }}</h3>

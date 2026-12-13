@@ -154,7 +154,7 @@
             </li>
             <li class="nav-item w-100">
                 <a class="nav-link text-white {{ Route::is('admin.surveys.index') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center py-3" href="{{ route('admin.surveys.index') }}">
-                    <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (14)</span>
+                    <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (16)</span>
                 </a>
             </li>
             <li class="nav-item w-100">
@@ -209,46 +209,42 @@
             <div class="col-md-10 mb-4 mx-auto">
                 <div class="card shadow border-0" style="border-radius: 12px; overflow: hidden;">
                     <div class="card-header card-header-custom font-weight-bold py-3">
-                        <h5 class="mb-0 fw-bold"><i class="bi bi-cloud-arrow-down me-2"></i> Tarik Data dari SIMAK</h5>
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-cloud-arrow-down me-2"></i> Sinkronisasi &amp; Impor Resmi SIMAK</h5>
                     </div>
                     <div class="card-body p-4">
-                        <p class="text-muted mb-4 text-center">
-                            Sistem akan mengambil data dosen mata kuliah dari halaman <strong>JADWAL RUANGAN</strong> SIMAK (Seluruh Dosen & Program Studi). 
-                            Silakan masukkan kredensial SIMAK Anda di bawah ini.
-                        </p>
-                        
-                        <div class="alert alert-info border-0 shadow-sm mb-3" role="alert">
-                            <strong><i class="bi bi-list-ol me-1"></i> Langkah-Langkah Sinkronisasi (Crawling) SIMAK:</strong>
-                            <ol class="mb-0 mt-2 ps-3 small">
-                                <li><strong>Masukkan Login SIMAK:</strong> Isi <em>Username</em> dan <em>Password</em> akun SIMAK Anda di bawah ini.</li>
-                                <li><strong>Buka SIMAK (<a href="https://simak.uss.ac.id/" target="_blank" class="alert-link">https://simak.uss.ac.id/</a>):</strong> Klik tombol <strong>Ambil Pilihan</strong> agar server login ke SIMAK secara otomatis.</li>
-                                <li><strong>Masuk ke Menu Jadwal Mengajar &amp; Pilih Periode:</strong> Sistem membuka menu <em>Dosen Akademik &rarr; Jadwal Mengajar</em> untuk mengambil daftar periode, lalu silakan pilih <strong>Periode</strong> dan tipe (<strong>REGULER / PENDEK</strong>).</li>
-                                <li><strong>Mulai Crawling Data:</strong> Setelah periode terpilih, klik <strong>Tarik Seluruh Data Sekarang</strong> untuk menarik data dosen &amp; mata kuliah.</li>
-                            </ol>
+                        <div class="alert alert-success border-0 shadow-sm mb-4" role="alert">
+                            <strong><i class="bi bi-shield-lock-fill me-1"></i> Kebijakan Keamanan Kredensial:</strong>
+                            Aplikasi tidak lagi menerima atau mengirim kata sandi pribadi SIMAK melalui form web. Gunakan <strong>Impor Ekspor Resmi SIMAK (CSV/JSON)</strong> atau <strong>API / Akun Layanan</strong> yang dikonfigurasi di server.
                         </div>
 
-                        <div class="alert alert-warning border-0 shadow-sm" role="alert">
-                            <strong>⚠️ Perhatian:</strong><br>
-                            Data kredensial Anda hanya digunakan sesaat untuk login oleh server dan tidak akan disimpan ke database.
-                        </div>
-
-                        <form action="{{ route('admin.scrape') }}" method="POST" class="mt-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i> 1. Impor File Ekspor Resmi SIMAK (CSV / JSON)</h6>
+                        <form action="{{ route('admin.sinkron.import') }}" method="POST" enctype="multipart/form-data" class="mb-4 p-3 bg-light rounded border">
                             @csrf
-                            <div class="row mb-3">
+                            <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Username SIMAK</label>
-                                    <input type="text" id="simak_username" name="simak_username" class="form-control form-control-lg" required placeholder="Masukkan username">
+                                    <label class="form-label fw-bold">File Ekspor SIMAK (.csv / .json)</label>
+                                    <input type="file" name="simak_file" class="form-control" accept=".csv,.txt,.json" required>
+                                    <small class="text-muted">Kolom CSV: <code>prodi, mata_kuliah, kode_mk, dosen, periode</code></small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Password SIMAK</label>
-                                    <input type="password" id="simak_password" name="simak_password" class="form-control form-control-lg" required placeholder="Masukkan password">
+                                    <label class="form-label fw-bold">Periode Default (jika kolom periode kosong)</label>
+                                    <input type="text" name="periode_default" class="form-control" placeholder="Contoh: 2026/2027 Ganjil Reguler">
                                 </div>
                             </div>
-                            
-                            <div class="mb-4">
-                                <label class="form-label fw-bold">URL Target SIMAK (Advanced)</label>
-                                <input type="text" id="simak_url" name="simak_url" class="form-control" value="{{ env('SIMAK_BASE_URL', 'https://simak.uss.ac.id') }}" placeholder="https://simak.uss.ac.id">
-                                <small class="text-muted">Biarkan default kecuali Anda perlu *bypass* IP publik dari dalam server (misal: isi dengan `http://192.168.x.x` atau IP LAN server SIMAK).</small>
+                            <button type="submit" class="btn btn-success mt-3 fw-bold">
+                                <i class="bi bi-upload me-1"></i> Impor Jadwal Kelas
+                            </button>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-hdd-network me-1"></i> 2. Sinkron via Layanan Server SIMAK (Tanpa Password Web)</h6>
+                        <form action="{{ route('admin.scrape') }}" method="POST" class="mt-3">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">URL Target SIMAK (Opsional)</label>
+                                <input type="text" id="simak_url" name="simak_url" class="form-control" value="{{ config('services.simak.base_url', 'https://simak.uss.ac.id') }}" placeholder="https://simak.uss.ac.id">
+                                <small class="text-muted">Menggunakan token/akun layanan yang dikonfigurasi di server (<code>.env</code>).</small>
                             </div>
                             
                             <div class="mb-4">
@@ -256,7 +252,7 @@
                                 <div class="d-flex flex-wrap gap-2 mb-2">
                                     <input type="hidden" name="periode_label" id="periode_label" value="">
                                     <select name="simak_ta" id="simak_ta" class="form-select form-select-lg flex-grow-1" onchange="document.getElementById('periode_label').value = this.options[this.selectedIndex].text + ' ' + document.getElementById('simak_tipe').value">
-                                        <option value="">-- Ambil daftar Periode dari SIMAK --</option>
+                                        <option value="">-- Ambil daftar Periode dari Layanan SIMAK --</option>
                                     </select>
                                     <select name="simak_tipe" id="simak_tipe" class="form-select form-select-lg" style="width: auto; min-width: 150px;" onchange="document.getElementById('periode_label').value = document.getElementById('simak_ta').options[document.getElementById('simak_ta').selectedIndex].text + ' ' + this.value">
                                         <option value="REGULER">REGULER</option>
@@ -266,10 +262,8 @@
                                         <i class="bi bi-search"></i> Ambil Pilihan
                                     </button>
                                 </div>
-                                <small class="text-muted" id="period-status">Silakan ketik username & password lalu klik "Ambil Pilihan".</small>
+                                <small class="text-muted" id="period-status">Klik "Ambil Pilihan" untuk memuat daftar periode dari layanan SIMAK terkonfigurasi.</small>
                             </div>
-                            
-                            <hr class="my-4">
                             
                             <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm fw-bold" id="btn-submit-scrape" onclick="return confirm('Proses sinkronisasi akan memakan waktu. Lanjutkan?')" disabled>
                                 Tarik Seluruh Data Sekarang
@@ -285,14 +279,6 @@
 
 <script>
 document.getElementById('btn-fetch-periods').addEventListener('click', function() {
-    let username = document.getElementById('simak_username').value;
-    let password = document.getElementById('simak_password').value;
-    
-    if(!username || !password) {
-        alert("Silakan masukkan Username dan Password terlebih dahulu!");
-        return;
-    }
-    
     let btn = this;
     let statusText = document.getElementById('period-status');
     let select = document.getElementById('simak_ta');
@@ -300,11 +286,9 @@ document.getElementById('btn-fetch-periods').addEventListener('click', function(
     
     btn.disabled = true;
     btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Mencari...';
-    statusText.innerHTML = 'Sedang masuk ke SIMAK dan mencari daftar semester...';
+    statusText.innerHTML = 'Sedang menghubungi layanan SIMAK dan mencari daftar semester...';
     
     let formData = new FormData();
-    formData.append('simak_username', username);
-    formData.append('simak_password', password);
     formData.append('simak_url', document.getElementById('simak_url').value);
     formData.append('_token', '{{ csrf_token() }}');
     

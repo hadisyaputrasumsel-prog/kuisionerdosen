@@ -8,8 +8,14 @@ class Evaluation extends Model
 {
     protected $fillable = [
         'jadwal_id',
+        'nim_hash',
+        'skala_maks',
         'answers',
-        'saran'
+        'saran',
+    ];
+
+    protected $hidden = [
+        'nim_hash',
     ];
 
     protected $casts = [

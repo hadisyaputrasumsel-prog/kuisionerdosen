@@ -81,6 +81,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                     <div>
+                        <span class="badge bg-dark mb-2">{{ $selectedSurvey->kode_instrumen ?? 'IS-USS-26' }} • Rev. {{ str_pad((string) ($selectedSurvey->version ?? 1), 2, '0', STR_PAD_LEFT) }}</span>
                         <span class="badge bg-primary mb-2">{{ $selectedSurvey->frequency }} • {{ $selectedSurvey->target_respondent }}</span>
                         <h4 class="fw-bold mb-1">{{ $selectedSurvey->title }}</h4>
                         <p class="text-muted small mb-0">
@@ -91,17 +92,101 @@
                     <div class="text-end">
                         <div class="small text-muted">Total Responden</div>
                         <div class="fs-3 fw-bold text-primary">{{ $responses->count() }}</div>
+                        @if($responseRate !== null)
+                            <div class="small text-muted">
+                                Tingkat Respons: <strong class="{{ ($selectedSurvey->min_response_pct && $responseRate < $selectedSurvey->min_response_pct) ? 'text-danger' : 'text-success' }}">{{ $responseRate }}%</strong>
+                                (Target {{ $selectedSurvey->target_populasi }} responden{{ $selectedSurvey->min_response_pct ? ', min ' . $selectedSurvey->min_response_pct . '%' : '' }})
+                            </div>
+                        @endif
+                        <div class="mt-2 d-flex gap-2 justify-content-end flex-wrap no-print">
+                            <a href="{{ route('admin.surveys.export-csv', request()->query()) }}" class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Ekspor CSV
+                            </a>
+                            <a href="{{ route('admin.surveys.print', request()->query()) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-printer me-1"></i> Cetak / Simpan PDF
+                            </a>
+                            <form action="{{ route('admin.surveys.send-amira', request()->query()) }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-cloud-upload me-1"></i> Kirim ke Bank Dokumen AMIRA
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        @if(!empty($privacyRestricted))
+        <div class="alert alert-warning border-0 shadow-sm mb-4">
+            <i class="bi bi-shield-lock-fill me-1"></i> <strong>Perlindungan Data Pribadi:</strong> Rincian laporan untuk kelompok/unit dengan jumlah responden di bawah 5 (atau instrumen sensitif PPKPT bagi non-LPMA) tidak ditampilkan secara rinci untuk menjaga anonimitas responden.
+        </div>
+        @endif
+
+        @if(!empty($tracerStats))
+        <!-- Ringkasan Indikator Tracer Study (IS-04) -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold text-primary">
+                <i class="bi bi-mortarboard-fill me-2"></i> Ringkasan Indikator Tracer Study (IS-04) — Data Agregat
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="text-muted small">Rata-rata Waktu Tunggu</div>
+                            <div class="fs-4 fw-bold text-dark">{{ $tracerStats['avg_waktu_tunggu'] }} bulan</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="text-muted small">Kesesuaian Bidang Kerja</div>
+                            <div class="fs-4 fw-bold text-success">{{ $tracerStats['pct_kesesuaian_bidang'] }}%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="text-muted small">Wirausaha</div>
+                            <div class="fs-4 fw-bold text-info">{{ $tracerStats['pct_wirausaha'] }}%</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="text-muted small">Responden Tracer Terstruktur</div>
+                            <div class="fs-4 fw-bold text-primary">{{ $tracerStats['total'] }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-3 small">
+                    <div class="col-md-6">
+                        <strong>Sebaran Tingkat Tempat Kerja:</strong>
+                        Lokal: <span class="badge bg-secondary">{{ $tracerStats['tingkat']['lokal'] }}</span>
+                        Nasional: <span class="badge bg-primary">{{ $tracerStats['tingkat']['nasional'] }}</span>
+                        Multinasional: <span class="badge bg-success">{{ $tracerStats['tingkat']['multinasional'] }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status Lulusan:</strong>
+                        Bekerja ({{ $tracerStats['status_counts']['bekerja'] }}),
+                        Wirausaha ({{ $tracerStats['status_counts']['wirausaha'] }}),
+                        Studi Lanjut ({{ $tracerStats['status_counts']['studi_lanjut'] }}),
+                        Mencari Kerja ({{ $tracerStats['status_counts']['mencari_kerja'] }}),
+                        Lainnya ({{ $tracerStats['status_counts']['belum_memungkinkan'] }})
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
         <!-- Ringkasan Skor -->
+        @if(!empty($hasLegacyScale5))
+        <div class="alert alert-info border-0 shadow-sm mb-3">
+            <i class="bi bi-info-circle-fill me-1"></i> <strong>Catatan Konversi Skala:</strong> Data periode lama memakai skala 1–5 dan telah dikonversi secara linear ke skala 4 (<code>nilai4 = 1 + (nilai5 - 1) × 3/4</code>). Jawaban <code>TB</code> tidak dihitung dalam rata-rata maupun persentase puas.
+        </div>
+        @endif
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-body">
-                        <div class="text-muted small">Rata-rata Skor (Skala 1–5)</div>
+                        <div class="text-muted small">Rata-rata Skor (Skala 1–4)</div>
                         <div class="fs-2 fw-bold text-dark">{{ $overallMean }}</div>
                     </div>
                 </div>
@@ -109,7 +194,7 @@
             <div class="col-md-4">
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-body">
-                        <div class="text-muted small">Persentase Kepuasan</div>
+                        <div class="text-muted small">Persentase Puas (Skor 3 &amp; 4)</div>
                         <div class="fs-2 fw-bold text-success">{{ $overallPct }}%</div>
                     </div>
                 </div>

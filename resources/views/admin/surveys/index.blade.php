@@ -24,7 +24,7 @@
     <div id="mainContent" class="flex-grow-1 bg-light p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
             <div>
-                <h2 class="fw-bold text-dark mb-0">Kuesioner AMI &amp; Akreditasi (14 Instrumen)</h2>
+                <h2 class="fw-bold text-dark mb-0">Kuesioner AMI &amp; Akreditasi (16 Instrumen)</h2>
                 <small class="text-muted">Kelola pertanyaan kuesioner (Skala 1–5 sama seperti EDOM)</small>
             </div>
             <div class="d-flex gap-2">
@@ -44,7 +44,7 @@
         <div class="row g-4">
             <div class="col-lg-4">
                 <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white fw-bold py-3">Daftar Kuesioner (#2 – #14)</div>
+                    <div class="card-header bg-white fw-bold py-3">Daftar Kuesioner (#2 – #16)</div>
                     <div class="list-group list-group-flush">
                         <a href="{{ route('admin.questions.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center bg-light">
                             <span><strong>#1. EDOM (Evaluasi Dosen)</strong><br><small class="text-muted">Per Semester • Kelola di Materi Kuisioner</small></span>

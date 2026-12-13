@@ -206,7 +206,7 @@
                 </button>
                 <div>
                     <h2 class="fw-extrabold text-dark mb-1" style="font-weight: 800;">Dashboard & Statistik</h2>
-                    <p class="text-muted fw-medium mb-0">Ringkasan EDOM serta 14 instrumen Kuesioner AMI &amp; Akreditasi.</p>
+                    <p class="text-muted fw-medium mb-0">Ringkasan EDOM serta 16 instrumen Kuesioner AMI &amp; Akreditasi.</p>
                 </div>
             </div>
             
@@ -307,7 +307,7 @@
                         <i class="bi bi-flag me-1"></i> Per Kegiatan
                     </a>
                     <a href="{{ route('admin.questions.index') }}" class="btn btn-sm btn-primary fw-semibold">
-                        <i class="bi bi-ui-checks me-1"></i> Kelola 14 Materi
+                        <i class="bi bi-ui-checks me-1"></i> Kelola 16 Materi
                     </a>
                     <a href="{{ route('admin.surveys.report') }}" class="btn btn-sm btn-dark fw-semibold">
                         <i class="bi bi-file-earmark-bar-graph me-1"></i> Laporan AMI

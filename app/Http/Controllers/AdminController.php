@@ -153,19 +153,23 @@ class AdminController extends Controller
     }
 
     /**
-     * Otentikasi ke SIMAK dan ambil URL Jadwal Mengajar serta CookieJar sesi.
+     * Otentikasi ke SIMAK menggunakan akun layanan di konfigurasi server (bukan kredensial form web).
      *
-     * @param string $username
-     * @param string $password
      * @param string|null $rawBaseUrl
      * @return array{targetUrl: string, baseUrl: string, cookieJar: \GuzzleHttp\Cookie\CookieJar}
      * @throws \Exception
      */
-    private function getSimakJadwalUrl(string $username, string $password, ?string $rawBaseUrl = null): array
+    private function getSimakJadwalUrl(?string $rawBaseUrl = null): array
     {
+        $username = config('services.simak.service_username');
+        $password = config('services.simak.service_password');
+
+        if (empty($username) || empty($password)) {
+            throw new \Exception('Akun layanan SIMAK belum dikonfigurasi di server (.env: SIMAK_SERVICE_USERNAME / SIMAK_SERVICE_PASSWORD) atau gunakan fitur Impor CSV/JSON resmi SIMAK.');
+        }
+
         $cookieJar = new \GuzzleHttp\Cookie\CookieJar();
-        
-        $baseUrl = $rawBaseUrl ?? env('SIMAK_BASE_URL', 'https://simak.uss.ac.id');
+        $baseUrl = $rawBaseUrl ?: config('services.simak.base_url', 'https://simak.uss.ac.id');
         $baseUrl = rtrim($baseUrl, '/');
         
         // 1. Login ke SIMAK
@@ -212,11 +216,20 @@ class AdminController extends Controller
     public function getPeriods(Request $request)
     {
         try {
-            $session = $this->getSimakJadwalUrl(
-                $request->simak_username,
-                $request->simak_password,
-                $request->simak_url
-            );
+            $apiUrl = config('services.simak.api_url');
+            $serviceToken = config('services.simak.service_token');
+
+            if (!empty($apiUrl) && !empty($serviceToken)) {
+                $res = \Illuminate\Support\Facades\Http::withToken($serviceToken)
+                    ->acceptJson()
+                    ->get(rtrim($apiUrl, '/') . '/periods');
+
+                if ($res->successful() && is_array($res->json('periods'))) {
+                    return response()->json(['success' => true, 'periods' => $res->json('periods')]);
+                }
+            }
+
+            $session = $this->getSimakJadwalUrl($request->input('simak_url'));
 
             // Akses Jadwal
             $jadwalRes = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'cookies' => $session['cookieJar']])
@@ -247,17 +260,8 @@ class AdminController extends Controller
 
     public function scrapeData(Request $request)
     {
-        $request->validate([
-            'simak_username' => 'required|string',
-            'simak_password' => 'required|string'
-        ]);
-
         try {
-            $session = $this->getSimakJadwalUrl(
-                $request->simak_username,
-                $request->simak_password,
-                $request->simak_url
-            );
+            $session = $this->getSimakJadwalUrl($request->input('simak_url'));
 
             $targetUrl = $session['targetUrl'];
             $baseUrl   = $session['baseUrl'];
@@ -389,8 +393,80 @@ class AdminController extends Controller
             return redirect()->back()->with('success', "Data global kampus berhasil ditarik. Total mata kuliah baru disinkronisasi: $count");
 
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal melakukan scraping via PHP: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal melakukan sinkronisasi SIMAK: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Impor jadwal kelas dari ekspor resmi SIMAK (CSV atau JSON) tanpa kredensial pribadi.
+     * Kolom CSV yang didukung: prodi, mata_kuliah, kode_mk (opsional), dosen, periode (opsional jika diisi di form).
+     */
+    public function importSimakFile(Request $request)
+    {
+        $request->validate([
+            'simak_file' => 'required|file|mimes:csv,txt,json|max:10240',
+            'periode_default' => 'nullable|string|max:100',
+        ]);
+
+        $file = $request->file('simak_file');
+        $ext = strtolower($file->getClientOriginalExtension());
+        $rows = [];
+
+        if ($ext === 'json') {
+            $decoded = json_decode(file_get_contents($file->getRealPath()), true);
+            if (!is_array($decoded)) {
+                return redirect()->back()->with('error', 'Format file JSON tidak valid.');
+            }
+            $rows = $decoded['data'] ?? $decoded;
+        } else {
+            $handle = fopen($file->getRealPath(), 'r');
+            if ($handle === false) {
+                return redirect()->back()->with('error', 'Gagal membaca file CSV.');
+            }
+            $headers = fgetcsv($handle);
+            if ($headers) {
+                $headers = array_map(fn ($h) => strtolower(trim((string) preg_replace('/^\xEF\xBB\xBF/', '', $h))), $headers);
+                while (($line = fgetcsv($handle)) !== false) {
+                    if (count($line) === count($headers)) {
+                        $rows[] = array_combine($headers, $line);
+                    }
+                }
+            }
+            fclose($handle);
+        }
+
+        $count = 0;
+        $defaultPeriode = trim((string) $request->input('periode_default', ''));
+
+        foreach ($rows as $row) {
+            $prodiName = strtoupper(trim((string) ($row['prodi'] ?? $row['program_studi'] ?? '')));
+            $mkName = trim((string) ($row['mata_kuliah'] ?? $row['matakuliah'] ?? ''));
+            $mkCode = trim((string) ($row['kode_mk'] ?? $row['kode'] ?? 'N/A'));
+            $dosenName = trim((string) ($row['dosen'] ?? $row['nama_dosen'] ?? ''));
+            $periodeVal = trim((string) ($row['periode'] ?? $defaultPeriode));
+
+            if ($prodiName === '' || $mkName === '' || $dosenName === '' || $periodeVal === '') {
+                continue;
+            }
+
+            $prodiModel = Prodi::firstOrCreate(['name' => $prodiName]);
+            $dosenModel = Dosen::firstOrCreate(['name' => $dosenName]);
+            $mkModel = MataKuliah::firstOrCreate(['name' => $mkName], ['code' => $mkCode ?: 'N/A']);
+            \App\Models\Periode::firstOrCreate(['name' => $periodeVal], ['is_active' => false]);
+
+            $jadwal = Jadwal::firstOrCreate([
+                'dosen_id' => $dosenModel->id,
+                'mata_kuliah_id' => $mkModel->id,
+                'prodi_id' => $prodiModel->id,
+                'periode' => $periodeVal,
+            ]);
+
+            if ($jadwal->wasRecentlyCreated) {
+                $count++;
+            }
+        }
+
+        return redirect()->back()->with('success', "Impor ekspor SIMAK selesai. {$count} jadwal kelas baru ditambahkan.");
     }
 
     /**
@@ -980,17 +1056,24 @@ class AdminController extends Controller
             $totalQuestions = 0;
             foreach ($jadwal->evaluations as $eval) {
                 $answers = is_string($eval->answers) ? json_decode($eval->answers, true) : $eval->answers;
+                $evalMax = (int) ($eval->skala_maks ?? 5);
                 if (is_array($answers)) {
-                    $totalScore += array_sum($answers);
-                    $totalQuestions += count($answers);
+                    foreach ($answers as $rawVal) {
+                        if ($rawVal === null || $rawVal === 'TB' || !is_numeric($rawVal)) {
+                            continue;
+                        }
+                        $val = (float) $rawVal;
+                        $val4 = $evalMax === 5 ? (1 + (($val - 1) * 3 / 4)) : $val;
+                        $totalScore += $val4;
+                        $totalQuestions++;
+                    }
                 }
             }
             $jadwal->average_score = $totalQuestions > 0 ? round($totalScore / $totalQuestions, 2) : 0;
-            if ($jadwal->average_score >= 4.5) $jadwal->predikat = 'Sangat Baik';
-            elseif ($jadwal->average_score >= 3.5) $jadwal->predikat = 'Baik';
-            elseif ($jadwal->average_score >= 2.5) $jadwal->predikat = 'Cukup';
-            elseif ($jadwal->average_score >= 1.5) $jadwal->predikat = 'Kurang';
-            else $jadwal->predikat = 'Sangat Kurang';
+            if ($jadwal->average_score >= 3.26) $jadwal->predikat = 'Sangat Baik';
+            elseif ($jadwal->average_score >= 2.51) $jadwal->predikat = 'Baik';
+            elseif ($jadwal->average_score >= 1.76) $jadwal->predikat = 'Cukup';
+            else $jadwal->predikat = 'Kurang';
         }
 
         $config = $this->loadReportConfig($request->prodi_id, $request->periode);
@@ -1146,12 +1229,18 @@ class AdminController extends Controller
             
             foreach ($jadwal->evaluations as $eval) {
                 $answers = is_string($eval->answers) ? json_decode($eval->answers, true) : $eval->answers;
+                $evalMax = (int) ($eval->skala_maks ?? 5);
                 if (is_array($answers)) {
                     foreach ($answers as $qId => $score) {
+                        if ($score === null || $score === 'TB' || !is_numeric($score)) {
+                            continue;
+                        }
+                        $val = (float) $score;
+                        $val4 = $evalMax === 5 ? (1 + (($val - 1) * 3 / 4)) : $val;
                         if (isset($qSectionMap[$qId])) {
-                            if ($qSectionMap[$qId] === 'A') $scoreA += $score;
-                            elseif ($qSectionMap[$qId] === 'B') $scoreB += $score;
-                            elseif ($qSectionMap[$qId] === 'C') $scoreC += $score;
+                            if ($qSectionMap[$qId] === 'A') $scoreA += $val4;
+                            elseif ($qSectionMap[$qId] === 'B') $scoreB += $val4;
+                            elseif ($qSectionMap[$qId] === 'C') $scoreC += $val4;
                         }
                     }
                 }

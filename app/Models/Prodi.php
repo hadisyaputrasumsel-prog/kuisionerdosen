@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Prodi extends Model
 {
-    protected $fillable = ['name'];
-    public function jadwals() { return $this->hasMany(Jadwal::class); }
+    protected $fillable = ['amira_unit_id', 'name', 'unit_type'];
+
+    public function jadwals()
+    {
+        return $this->hasMany(Jadwal::class);
+    }
 }

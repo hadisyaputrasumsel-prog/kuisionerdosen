@@ -35,7 +35,7 @@
         </li>
         <li class="nav-item w-100">
             <a class="nav-link text-white {{ Route::is('admin.surveys.index') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center py-3" href="{{ route('admin.surveys.index') }}">
-                <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (14)</span>
+                <i class="bi bi-clipboard2-check-fill me-3 fs-5"></i> <span>Kuesioner AMI (16)</span>
             </a>
         </li>
         <li class="nav-item w-100">
@@ -43,11 +43,21 @@
                 <i class="bi bi-file-earmark-bar-graph-fill me-3 fs-5"></i> <span>Laporan AMI</span>
             </a>
         </li>
+        <li class="nav-item w-100">
+            <a class="nav-link text-white {{ Route::is('admin.edom-tokens.*') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center py-3" href="{{ route('admin.edom-tokens.index') }}">
+                <i class="bi bi-key-fill me-3 fs-5"></i> <span>Token EDOM</span>
+            </a>
+        </li>
+        <li class="nav-item w-100">
+            <a class="nav-link text-white {{ Route::is('admin.logs.*') ? 'active-menu' : 'sidebar-link' }} d-flex align-items-center py-3" href="{{ route('admin.logs.index') }}">
+                <i class="bi bi-clock-history me-3 fs-5"></i> <span>Log Aktivitas</span>
+            </a>
+        </li>
 
         <div class="px-3 mt-4 mb-2 text-white-50 small fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Lainnya</div>
         <li class="nav-item w-100">
             <a class="nav-link text-white sidebar-link d-flex align-items-center py-3 text-warning" href="{{ route('survey.index') }}" target="_blank">
-                <i class="bi bi-grid-3x3-gap-fill me-3 fs-5"></i> <span>Portal 14 Kuesioner</span>
+                <i class="bi bi-grid-3x3-gap-fill me-3 fs-5"></i> <span>Portal 16 Kuesioner</span>
             </a>
         </li>
         <li class="nav-item w-100">

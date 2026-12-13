@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    'simak' => [
+        'base_url' => env('SIMAK_BASE_URL', 'https://simak.uss.ac.id'),
+        'api_url' => env('SIMAK_API_URL'),
+        'service_token' => env('SIMAK_SERVICE_TOKEN'),
+        'service_username' => env('SIMAK_SERVICE_USERNAME'),
+        'service_password' => env('SIMAK_SERVICE_PASSWORD'),
+    ],
+
+    'amira' => [
+        'api_url' => env('AMIRA_API_URL'),
+        'api_token' => env('AMIRA_API_TOKEN'),
+    ],
+
 ];

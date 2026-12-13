@@ -12,6 +12,8 @@ class SurveyResponse extends Model
         'prodi_id',
         'respondent_name',
         'respondent_role',
+        'skala_maks',
+        'survey_version',
         'answers',
         'saran',
     ];
@@ -28,5 +30,10 @@ class SurveyResponse extends Model
     public function prodi()
     {
         return $this->belongsTo(Prodi::class);
+    }
+
+    public function tracerResponse()
+    {
+        return $this->hasOne(TracerResponse::class);
     }
 }

@@ -192,8 +192,8 @@
                     <i class="bi bi-list fs-4"></i>
                 </button>
                 <div>
-                    <h2 class="fw-bold text-dark mb-0">Kelola Materi Kuisioner</h2>
-                    <small class="text-muted">Atur butir pertanyaan evaluasi kinerja dosen</small>
+                    <h2 class="fw-bold text-dark mb-0">Kelola Materi Kuisioner (14 Instrumen)</h2>
+                    <small class="text-muted">Atur butir pertanyaan EDOM, AMI, dan Akreditasi (Skala 1–5)</small>
                 </div>
             </div>
             <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
@@ -213,6 +213,51 @@
                 </ul>
             </div>
         @endif
+
+        <!-- Pemilih 14 Materi Kuisioner -->
+        <div class="card shadow-sm border-0 mb-4 rounded-3">
+            <div class="card-body">
+                <form method="GET" action="{{ route('admin.questions.index') }}" class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold mb-1">Pilih Jenis Kuesioner (14 Materi)</label>
+                        <select name="survey_id" class="form-select form-select-lg" onchange="this.form.submit()">
+                            <option value="edom" {{ $selectedSurveyId === 'edom' ? 'selected' : '' }}>
+                                #1. Evaluasi Dosen oleh Mahasiswa (EDOM) — Per Semester ({{ $edomCount }} Pertanyaan)
+                            </option>
+                            @foreach($surveys as $s)
+                                <option value="{{ $s->id }}" {{ (string)$selectedSurveyId === (string)$s->id ? 'selected' : '' }}>
+                                    #{{ $s->order_num }}. {{ $s->title }} — {{ $s->frequency }} ({{ $s->questions_count }} Pertanyaan)
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        @if($selectedSurvey)
+                            <a href="{{ route('survey.show', $selectedSurvey->slug) }}" target="_blank" class="btn btn-outline-primary flex-fill">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Form
+                            </a>
+                            <a href="{{ route('admin.surveys.report', ['survey_id' => $selectedSurvey->id]) }}" class="btn btn-outline-success flex-fill">
+                                <i class="bi bi-bar-chart-fill me-1"></i> Laporan
+                            </a>
+                        @else
+                            <a href="{{ route('form.index') }}" target="_blank" class="btn btn-outline-primary flex-fill">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Form EDOM
+                            </a>
+                            <a href="{{ route('admin.laporan') }}" class="btn btn-outline-success flex-fill">
+                                <i class="bi bi-bar-chart-fill me-1"></i> Laporan EDOM
+                            </a>
+                        @endif
+                    </div>
+                </form>
+                @if($selectedSurvey)
+                    <div class="mt-2 small text-muted">
+                        <span class="badge bg-info text-dark me-1">{{ $selectedSurvey->frequency }}</span>
+                        <span class="badge bg-secondary me-2">{{ $selectedSurvey->target_respondent }}</span>
+                        {{ $selectedSurvey->description }}
+                    </div>
+                @endif
+            </div>
+        </div>
 
         @foreach($groupedQuestions as $section => $questionsInSection)
             <div class="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden">
@@ -249,6 +294,7 @@
                                             </button>
                                             <form action="{{ route('admin.questions.destroy', $q->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus pertanyaan ini?')">
                                                 @csrf @method('DELETE')
+                                                <input type="hidden" name="survey_id" value="{{ $selectedSurveyId }}">
                                                 <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                             </form>
                                         </td>
@@ -259,6 +305,7 @@
                                         <div class="modal-dialog">
                                             <form class="modal-content" action="{{ route('admin.questions.update', $q->id) }}" method="POST">
                                                 @csrf @method('PUT')
+                                                <input type="hidden" name="survey_id" value="{{ $selectedSurveyId }}">
                                                 <div class="modal-header">
                                                     <h5 class="modal-title fw-bold">Edit Pertanyaan</h5>
                                                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -315,6 +362,7 @@
     <div class="modal-dialog">
         <form class="modal-content" action="{{ route('admin.questions.store') }}" method="POST">
             @csrf
+            <input type="hidden" name="survey_id" value="{{ $selectedSurveyId }}">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold">Tambah Pertanyaan Baru</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

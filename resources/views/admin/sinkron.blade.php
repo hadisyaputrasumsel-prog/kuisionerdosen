@@ -207,6 +207,16 @@
                             Silakan masukkan kredensial SIMAK Anda di bawah ini.
                         </p>
                         
+                        <div class="alert alert-info border-0 shadow-sm mb-3" role="alert">
+                            <strong><i class="bi bi-list-ol me-1"></i> Langkah-Langkah Sinkronisasi (Crawling) SIMAK:</strong>
+                            <ol class="mb-0 mt-2 ps-3 small">
+                                <li><strong>Masukkan Login SIMAK:</strong> Isi <em>Username</em> dan <em>Password</em> akun SIMAK Anda di bawah ini.</li>
+                                <li><strong>Buka SIMAK (<a href="https://simak.uss.ac.id/" target="_blank" class="alert-link">https://simak.uss.ac.id/</a>):</strong> Klik tombol <strong>Ambil Pilihan</strong> agar server login ke SIMAK secara otomatis.</li>
+                                <li><strong>Masuk ke Menu Jadwal Mengajar &amp; Pilih Periode:</strong> Sistem membuka menu <em>Dosen Akademik &rarr; Jadwal Mengajar</em> untuk mengambil daftar periode, lalu silakan pilih <strong>Periode</strong> dan tipe (<strong>REGULER / PENDEK</strong>).</li>
+                                <li><strong>Mulai Crawling Data:</strong> Setelah periode terpilih, klik <strong>Tarik Seluruh Data Sekarang</strong> untuk menarik data dosen &amp; mata kuliah.</li>
+                            </ol>
+                        </div>
+
                         <div class="alert alert-warning border-0 shadow-sm" role="alert">
                             <strong>⚠️ Perhatian:</strong><br>
                             Data kredensial Anda hanya digunakan sesaat untuk login oleh server dan tidak akan disimpan ke database.

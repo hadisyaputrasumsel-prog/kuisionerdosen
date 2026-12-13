@@ -162,8 +162,8 @@ class AdminController extends Controller
         $baseUrl = $rawBaseUrl ?? env('SIMAK_BASE_URL', 'https://simak.uss.ac.id');
         $baseUrl = rtrim($baseUrl, '/');
         
-        // 1. Login
-        \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'cookies' => $cookieJar])
+        // 1. Login ke SIMAK
+        $loginRes = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'cookies' => $cookieJar])
             ->withHeaders(['Host' => 'simak.uss.ac.id'])
             ->asForm()
             ->post($baseUrl . '/login/proses/', [
@@ -171,15 +171,23 @@ class AdminController extends Controller
                 'password' => $password
             ]);
 
-        // 2. Akses Dashboard
+        if ($loginRes->failed() && $loginRes->status() >= 500) {
+            throw new \Exception('Gagal terhubung ke server SIMAK (HTTP ' . $loginRes->status() . ').');
+        }
+
+        // 2. Akses Dashboard SIMAK
         $dashRes = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'cookies' => $cookieJar])
             ->withHeaders(['Host' => 'simak.uss.ac.id'])
             ->get($baseUrl . '/apps/dashboard/dashboard/');
             
         $html = $dashRes->body();
+
+        if (stripos($html, 'LOGIN SISTEM AKADEMIK') !== false) {
+            throw new \Exception('Login ke SIMAK gagal. Pastikan username dan password benar.');
+        }
         
-        // Cari link jadwal
-        if (preg_match('/href="([^"]+\/apps\/dosen\/jadwal\/[^"]+)"/', $html, $matches)) {
+        // 3. Cari link menu Jadwal Mengajar di dashboard
+        if (preg_match('/href=[\'"]([^\'"]*\/apps\/dosen\/jadwal\/[^\'"]+)[\'"]/', $html, $matches)) {
             $targetUrl = $matches[1];
             if (!str_starts_with($targetUrl, 'http')) {
                 $targetUrl = $baseUrl . $targetUrl;
@@ -269,7 +277,17 @@ class AdminController extends Controller
                 }
             }
 
-            // Bangun URL Jadwal Global Kampus (Jadwal Ruangan)
+            // 4. Buka halaman Menu Jadwal Mengajar sesuai periode yang dipilih
+            $jadwalMenuRes = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'cookies' => $cookieJar])
+                ->withHeaders(['Host' => 'simak.uss.ac.id'])
+                ->get($targetUrl);
+
+            $jadwalMenuHtml = $jadwalMenuRes->body();
+            if (stripos($jadwalMenuHtml, 'LOGIN SISTEM AKADEMIK') !== false) {
+                return redirect()->back()->with('error', 'Gagal: Sesi SIMAK berakhir saat membuka menu Jadwal Mengajar. Silakan login ulang.');
+            }
+
+            // 5. Bangun/ambil URL Jadwal Global Kampus (Jadwal Ruangan) untuk melakukan crawling
             $parts = explode('/', rtrim($targetUrl, '/'));
             $periode_str = $parts[count($parts) - 2] ?? '';
             
@@ -281,10 +299,19 @@ class AdminController extends Controller
                 $tipe = $matches[2];
             }
 
-            // ID dosen diambil dari URL Jadwal Mengajar akun yang login (mis. /apps/dosen/jadwal/6172/...)
-            // SIMAK hanya mengizinkan Jadwal Ruangan dengan ID milik akun yang sedang login
-            $dosenUnitId = preg_match('#/apps/dosen/jadwal/(\d+)/#', $targetUrl, $mUnit) ? $mUnit[1] : '5670';
-            $globalUrl = "{$baseUrl}/apps/krs/gedung/ruang/daftar/{$dosenUnitId}/0~{$ta_id}~{$tipe}/";
+            // Cek apakah tombol "JADWAL RUANGAN" tersedia di halaman Jadwal Mengajar
+            $globalUrl = null;
+            if (preg_match('/href=[\'"]([^\'"]*\/apps\/krs\/gedung\/ruang\/daftar\/[^\'"]+)[\'"]/', $jadwalMenuHtml, $mRuang)) {
+                $globalUrl = $mRuang[1];
+                if (!str_starts_with($globalUrl, 'http')) {
+                    $globalUrl = $baseUrl . $globalUrl;
+                }
+            } else {
+                // ID dosen diambil dari URL Jadwal Mengajar akun yang login (mis. /apps/dosen/jadwal/6172/...)
+                // SIMAK hanya mengizinkan Jadwal Ruangan dengan ID milik akun yang sedang login
+                $dosenUnitId = preg_match('#/apps/dosen/jadwal/(\d+)/#', $targetUrl, $mUnit) ? $mUnit[1] : '5670';
+                $globalUrl = "{$baseUrl}/apps/krs/gedung/ruang/daftar/{$dosenUnitId}/0~{$ta_id}~{$tipe}/";
+            }
             
             // Akses Jadwal Global
             $jadwalRes = \Illuminate\Support\Facades\Http::withOptions(['verify' => false, 'cookies' => $cookieJar])

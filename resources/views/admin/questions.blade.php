@@ -250,12 +250,34 @@
                     </div>
                 </form>
                 @if($selectedSurvey)
-                    <div class="mt-2 small text-muted">
-                        <span class="badge bg-info text-dark me-1">{{ $selectedSurvey->frequency }}</span>
-                        <span class="badge bg-secondary me-2">{{ $selectedSurvey->target_respondent }}</span>
-                        {{ $selectedSurvey->description }}
+                    <div class="mt-3 p-3 bg-light rounded border small d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <span class="badge bg-info text-dark me-1">{{ $selectedSurvey->frequency }}</span>
+                            <span class="badge bg-secondary me-2">{{ $selectedSurvey->target_respondent }}</span>
+                            {{ $selectedSurvey->description }}
+                        </div>
+                        <div class="text-primary fw-semibold">
+                            Link Pengisian: <code>{{ route('survey.show', $selectedSurvey->slug) }}</code>
+                        </div>
+                    </div>
+                @else
+                    <div class="mt-3 p-3 bg-light rounded border small d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <span class="badge bg-info text-dark me-1">Per Semester</span>
+                            <span class="badge bg-secondary me-2">Mahasiswa</span>
+                            Evaluasi kinerja mengajar dosen per mata kuliah dan program studi.
+                        </div>
+                        <div class="text-primary fw-semibold">
+                            Link Pengisian: <code>{{ route('form.index') }}</code>
+                        </div>
                     </div>
                 @endif
+                <div class="mt-2 small text-muted d-flex flex-wrap gap-3">
+                    <span>Link Kelompok:</span>
+                    <a href="{{ route('survey.semester') }}" target="_blank">Per Semester (<code>/kuesioner/per-semester</code>)</a>
+                    <a href="{{ route('survey.tahun') }}" target="_blank">Per Tahun (<code>/kuesioner/per-tahun</code>)</a>
+                    <a href="{{ route('survey.kegiatan') }}" target="_blank">Per Kegiatan (<code>/kuesioner/per-kegiatan</code>)</a>
+                </div>
             </div>
         </div>
 

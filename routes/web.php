@@ -13,8 +13,11 @@ Route::get('/success', function() {
     return view('success');
 })->name('form.success');
 
-// Portal & Form 14 Kuesioner AMI & Akreditasi
+// Portal & Form 14 Kuesioner AMI & Akreditasi (Dipisah per frekuensi)
 Route::get('/kuesioner', [SurveyController::class, 'index'])->name('survey.index');
+Route::get('/kuesioner/per-semester', [SurveyController::class, 'index'])->defaults('frequencySlug', 'per-semester')->name('survey.semester');
+Route::get('/kuesioner/per-tahun', [SurveyController::class, 'index'])->defaults('frequencySlug', 'per-tahun')->name('survey.tahun');
+Route::get('/kuesioner/per-kegiatan', [SurveyController::class, 'index'])->defaults('frequencySlug', 'per-kegiatan')->name('survey.kegiatan');
 Route::get('/kuesioner/{slug}', [SurveyController::class, 'show'])->name('survey.show');
 Route::post('/kuesioner/{slug}', [SurveyController::class, 'submit'])->name('survey.submit');
 

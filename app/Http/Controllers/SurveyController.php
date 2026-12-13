@@ -10,17 +10,48 @@ use Illuminate\Http\Request;
 
 class SurveyController extends Controller
 {
-    public function index()
+    public function index(?string $frequencySlug = null)
     {
-        $surveys = Survey::where('is_active', true)
+        $frequencyMap = [
+            'per-semester' => 'Per Semester',
+            'per-tahun' => 'Per Tahun',
+            'per-kegiatan' => 'Per Kegiatan',
+        ];
+
+        $activeFrequency = null;
+        if ($frequencySlug !== null) {
+            if (!isset($frequencyMap[$frequencySlug])) {
+                abort(404);
+            }
+            $activeFrequency = $frequencyMap[$frequencySlug];
+        }
+
+        $surveysQuery = Survey::where('is_active', true)
             ->orderBy('order_num')
-            ->withCount(['activeQuestions', 'responses'])
-            ->get();
+            ->withCount(['activeQuestions', 'responses']);
+
+        if ($activeFrequency !== null) {
+            $surveysQuery->where('frequency', $activeFrequency);
+        }
+
+        $surveys = $surveysQuery->get();
+
+        $groupedSurveys = [
+            'Per Semester' => $surveys->where('frequency', 'Per Semester')->values(),
+            'Per Tahun' => $surveys->where('frequency', 'Per Tahun')->values(),
+            'Per Kegiatan' => $surveys->where('frequency', 'Per Kegiatan')->values(),
+        ];
 
         $activePeriodes = Periode::where('is_active', true)->pluck('name')->toArray();
         $periodeLabel = count($activePeriodes) > 0 ? implode(', ', $activePeriodes) : 'Tahun Akademik Aktif';
 
-        return view('surveys.index', compact('surveys', 'periodeLabel'));
+        return view('surveys.index', compact(
+            'surveys',
+            'groupedSurveys',
+            'activeFrequency',
+            'frequencySlug',
+            'periodeLabel'
+        ));
     }
 
     public function show(string $slug)

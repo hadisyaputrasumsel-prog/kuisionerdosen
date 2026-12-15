@@ -657,6 +657,9 @@
                     $answers = is_string($eval->answers) ? json_decode($eval->answers, true) : $eval->answers;
                     if(is_array($answers)) {
                         foreach($answers as $qKey => $score) {
+                            if ($score === null || $score === 'TB' || !is_numeric($score)) {
+                                continue;
+                            }
                             $qId = (int) str_replace('q_', '', $qKey);
                             $intScore = (int) $score;
                             if(isset($questionTallies[$qId][$intScore])) {
@@ -1044,16 +1047,23 @@
 
         // Render Bar Charts for Instruments
         var questionTallies = {!! json_encode($questionTallies ?? []) !!};
+        var maxScale = {{ $maxScale ?? 4 }};
+        var barLabels = maxScale === 5
+            ? [['1', 'Sangat Kurang'], '2', '3', '4', ['5', 'Sangat Baik']]
+            : [['1', 'Sangat Kurang'], '2', '3', ['4', 'Sangat Baik']];
+
         Object.keys(questionTallies).forEach(function(qId) {
             var ctxBar = document.getElementById('barChart_' + qId);
             if (ctxBar) {
                 var tallies = questionTallies[qId];
-                var dataArr = [tallies[1]||0, tallies[2]||0, tallies[3]||0, tallies[4]||0, tallies[5]||0];
+                var dataArr = maxScale === 5
+                    ? [tallies[1]||0, tallies[2]||0, tallies[3]||0, tallies[4]||0, tallies[5]||0]
+                    : [tallies[1]||0, tallies[2]||0, tallies[3]||0, tallies[4]||0];
                 new Chart(ctxBar, {
                     type: 'bar',
                     plugins: [ChartDataLabels],
                     data: {
-                        labels: [['1', 'Sangat Kurang'], '2', '3', '4', ['5', 'Sangat Baik']],
+                        labels: barLabels,
                         datasets: [{
                             data: dataArr,
                             backgroundColor: '#673ab7',

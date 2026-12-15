@@ -786,7 +786,35 @@ class AdminController extends Controller
         );
 
         // Data untuk Tab Preview Hasil Evaluasi (Grafik)
-        $questions = \App\Models\Question::where('is_active', true)->orderBy('section')->orderBy('order_num')->get();
+        $usedQuestionIds = [];
+        $maxScale = 4;
+        foreach ($jadwals as $j) {
+            foreach ($j->evaluations as $ev) {
+                if ((int) ($ev->skala_maks ?? 5) === 5) {
+                    $maxScale = 5;
+                }
+                $ans = is_string($ev->answers) ? json_decode($ev->answers, true) : $ev->answers;
+                if (is_array($ans)) {
+                    foreach (array_keys($ans) as $qKey) {
+                        if (preg_match('/^q_(\d+)$/', (string) $qKey, $m)) {
+                            $usedQuestionIds[(int) $m[1]] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!empty($usedQuestionIds)) {
+            $questions = \App\Models\Question::whereIn('id', array_keys($usedQuestionIds))
+                ->orderBy('section')
+                ->orderBy('order_num')
+                ->get();
+        } else {
+            $questions = \App\Models\Question::where('is_active', true)
+                ->orderBy('section')
+                ->orderBy('order_num')
+                ->get();
+        }
         $groupedQuestions = $questions->groupBy('section');
 
         $chartPredikat = [
@@ -1131,7 +1159,35 @@ class AdminController extends Controller
             $config['bab5'] = $defaultBab5;
         }
 
-        $questions = \App\Models\Question::where('is_active', true)->orderBy('section')->orderBy('order_num')->get();
+        $usedQuestionIds = [];
+        $maxScale = 4;
+        foreach ($jadwals as $j) {
+            foreach ($j->evaluations as $ev) {
+                if ((int) ($ev->skala_maks ?? 5) === 5) {
+                    $maxScale = 5;
+                }
+                $ans = is_string($ev->answers) ? json_decode($ev->answers, true) : $ev->answers;
+                if (is_array($ans)) {
+                    foreach (array_keys($ans) as $qKey) {
+                        if (preg_match('/^q_(\d+)$/', (string) $qKey, $m)) {
+                            $usedQuestionIds[(int) $m[1]] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!empty($usedQuestionIds)) {
+            $questions = \App\Models\Question::whereIn('id', array_keys($usedQuestionIds))
+                ->orderBy('section')
+                ->orderBy('order_num')
+                ->get();
+        } else {
+            $questions = \App\Models\Question::where('is_active', true)
+                ->orderBy('section')
+                ->orderBy('order_num')
+                ->get();
+        }
 
         $this->calculateJadwalScores($jadwals);
 
@@ -1208,6 +1264,7 @@ class AdminController extends Controller
             'config',
             'prodis',
             'questions',
+            'maxScale',
             'chartData',
             'tahunAkademik',
             'semester',
